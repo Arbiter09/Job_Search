@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>atspoll{% if tab == 'tracker' %} · tracker{% elif shown %} · {{ shown }}{% endif %}</title>
+  <style>
+    :root {
+      --bg: #0e1114;
+      --bg-raised: #15191d;
+      --bg-row: #14181c;
+      --bg-row-alt: #181d22;
+      --bg-hover: #1c232a;
+      --bg-new: #241f0e;
+      --line: #2a323a;
+      --text: #e6edf3;
+      --muted: #8b969f;
+      --yes: #3ecf8e;
+      --silent: #e0b44a;
+      --conflicted: #c792ea;
+      --no: #e06c75;
+      --new: #f5c400;
+      --accent: #7eb8ff;
+      --danger: #e06c75;
+      --chip: #1c242c;
+      --topbar: 46px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 6;
+      height: var(--topbar);
+      display: flex; align-items: center; gap: 16px;
+      padding: 0 16px;
+      background: var(--bg-raised);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-weight: 700; letter-spacing: 0.06em; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+    .tabs { display: flex; gap: 4px; }
+    .tab {
+      color: var(--muted); padding: 4px 10px; border-radius: 6px;
+      font-size: 12px; font-weight: 650; text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tab:hover { color: var(--text); text-decoration: none; }
+    .tab.active { color: var(--text); background: #243044; }
+    .tab .n { font-variant-numeric: tabular-nums; color: var(--new); margin-left: 4px; font-weight: 700; }
+    .chip.applied:has(input:checked) { border-color: #2a6b4e; color: var(--yes); background: #143528; }
+    .chip.screening:has(input:checked) { border-color: #6b5420; color: var(--silent); background: #2a2410; }
+    .chip.rejected:has(input:checked) { border-color: #6b3038; color: var(--no); background: #2a1418; }
+    .chip.offer:has(input:checked) { border-color: #5a3d72; color: var(--conflicted); background: #241830; }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+    .stats b { color: var(--text); font-weight: 650; }
+    .stats .new b { color: var(--new); }
+    .shown { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .verdict-yes { color: var(--yes); }
+    .verdict-silent { color: var(--silent); }
+    .verdict-conflicted { color: var(--conflicted); }
+    .verdict-no { color: var(--no); }
+
+    form.filters {
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #12161a;
+      display: grid;
+      gap: 8px;
+    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+    label.f { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+    select, input[type="search"], input[type="number"] {
+      background: var(--bg); color: var(--text); border: 1px solid var(--line);
+      border-radius: 6px; padding: 5px 8px; font: inherit; min-height: 30px;
+    }
+    input[type="search"] { width: min(280px, 40vw); }
+    input[type="number"] { width: 64px; }
+    select[multiple] { min-height: 88px; min-width: 160px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0;
+      border: 1px solid var(--line); background: var(--chip);
+      border-radius: 999px; padding: 3px 10px; color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer; user-select: none;
+    }
+    .chip input { display: none; }
+    .chip:has(input:checked) { border-color: #4a5d72; color: var(--text); background: #243044; }
+    .chip.yes:has(input:checked) { border-color: #2a6b4e; color: var(--yes); background: #143528; }
+    .chip.silent:has(input:checked) { border-color: #6b5420; color: var(--silent); background: #2a2410; }
+    .chip.conflicted:has(input:checked) { border-color: #5a3d72; color: var(--conflicted); background: #241830; }
+    .chip.no:has(input:checked) { border-color: #6b3038; color: var(--no); background: #2a1418; }
+    .chip.t1:has(input:checked) { color: #7ee0ff; }
+    .checks { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 12px; }
+    .checks label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+    button, .btn {
+      background: #243044; color: var(--text); border: 1px solid #3a4a60;
+      border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer;
+    }
+    button:hover, .btn:hover { background: #2c3a52; }
+    button.ghost, .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
+    button.danger { background: transparent; border-color: transparent; color: var(--muted); padding: 2px 6px; }
+    button.danger:hover { color: var(--danger); }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    details.more { color: var(--muted); font-size: 12px; }
+    details.more > summary { cursor: pointer; user-select: none; }
+    details.more .more-body { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 0 4px; }
+
+    main { padding: 0 0 64px; }
+    .countbar {
+      padding: 8px 16px; color: var(--muted); font-size: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      position: sticky; top: var(--topbar); z-index: 4;
+      background: #1a2026; color: var(--muted); font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line);
+    }
+    tbody.job + tbody.job { border-top: 1px solid var(--line); }
+    tbody.job .head td { padding: 9px 10px; vertical-align: middle; cursor: pointer; }
+    tbody.job:nth-child(odd) .head td { background: var(--bg-row); }
+    tbody.job:nth-child(even) .head td { background: var(--bg-row-alt); }
+    tbody.job.is-new .head td { background: var(--bg-new); }
+    tbody.job:hover .head td { background: var(--bg-hover); }
+    tbody.job.is-new:hover .head td { background: #2d2612; }
+    tbody.job.open .head td { box-shadow: inset 3px 0 0 var(--accent); }
+    tbody.job.is-yoe-conflict .head td.yoe { color: var(--no); font-weight: 700; }
+
+    .flag {
+      width: 44px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+      color: var(--bg); background: var(--new); border-radius: 3px;
+      padding: 2px 5px; display: inline-block; text-align: center;
+    }
+    .age { color: var(--muted); font-variant-numeric: tabular-nums; width: 44px; }
+    .company { font-weight: 650; white-space: nowrap; }
+    .title { max-width: 38vw; }
+    .title .name {
+      display: block; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+      font-size: 13.5px;
+    }
+    .title .open-link { font-size: 11px; color: var(--muted); margin-left: 8px; }
+    .title .open-link:hover { color: var(--accent); text-decoration: none; }
+    .tier { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 12px; }
+    .t1 { color: #7ee0ff; } .t2 { color: #9ad4c8; } .t3 { color: var(--text); } .t4 { color: var(--muted); }
+    .pill {
+      display: inline-block; padding: 1px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .pill.yes { background: #143528; color: var(--yes); }
+    .pill.silent { background: #2a2410; color: var(--silent); }
+    .pill.conflicted { background: #241830; color: var(--conflicted); }
+    .pill.no { background: #2a1418; color: var(--no); }
+    .grad { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .grad.out { color: var(--no); font-weight: 650; }
+    .grad.in { color: var(--yes); }
+    .loc { color: var(--muted); max-width: 16vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-cell { width: 132px; }
+    .status-cell select { width: 124px; min-height: 28px; padding: 3px 6px; }
+    .status-cell, .x-cell { cursor: default; }
+
+    .panel { display: none; background: #0c0e10; }
+    tbody.job.open .panel { display: table-cell; }
+    .panel-inner { padding: 12px 16px 16px 64px; display: grid; gap: 8px; max-width: 980px; }
+    .clause {
+      background: #15181c; border-left: 3px solid var(--silent);
+      padding: 8px 10px; color: #c5ced6; white-space: pre-wrap;
+    }
+    .clause.no { border-color: var(--no); }
+    .clause.yes { border-color: var(--yes); }
+    .clause.clearance { border-color: var(--no); }
+    .meta { color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .contacts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .contacts form { display: inline; }
+    button.ghost.small { padding: 3px 8px; font-size: 12px; }
+    .empty { padding: 48px 16px; color: var(--muted); }
+
+    @media (max-width: 960px) {
+      .loc, .grad, thead th.loc, thead th.grad { display: none; }
+      .title { max-width: 52vw; }
+      .shown { display: none; }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">atspoll</div>
+  <nav class="tabs">
+    <a class="tab{% if tab != 'tracker' %} active{% endif %}" href="/?{{ canonical_qs }}">Inbox</a>
+    <a class="tab{% if tab == 'tracker' %} active{% endif %}" href="/?{{ tracker_qs }}">Tracker{% if summary.tracked %}<span class="n">{{ summary.tracked }}</span>{% endif %}</a>
+  </nav>
+  <div class="stats">
+    <span><b>{{ summary.total_live }}</b> live</span>
+    <span class="new"><b>{{ summary.new_in_window }}</b> new ({{ summary.new_window_hours }}h)</span>
+    <span class="verdict-yes">YES {{ summary.by_verdict.get('YES', 0) }}</span>
+    <span class="verdict-silent">SILENT {{ summary.by_verdict.get('SILENT', 0) }}</span>
+    <span class="verdict-conflicted">CONFLICTED {{ summary.by_verdict.get('CONFLICTED', 0) }}</span>
+    <span class="verdict-no">NO {{ summary.by_verdict.get('NO', 0) }}</span>
+    <span>tracked <b>{{ summary.tracked }}</b></span>
+    {% if summary.last_run_display %}
+    <span class="mono">{{ summary.last_run_display }}</span>
+    {% endif %}
+  </div>
+  <div class="shown">showing <b>{{ shown }}</b></div>
+</header>
+
+<form class="filters" method="get" action="/">
+  {% if tab == 'tracker' %}
+  <input type="hidden" name="tab" value="tracker">
+  {% endif %}
+  <div class="filter-row">
+    {% if tab != 'tracker' %}
+    <label class="f">Days
+      <input type="number" name="days" min="1" max="365" value="{{ filters.days }}">
+    </label>
+    {% endif %}
+    {% if tab == 'tracker' %}
+    <div class="chips" title="Application status">
+      {% for s in tracker_statuses %}
+      <label class="chip {{ s }}">
+        <input type="checkbox" name="status" value="{{ s }}" {% if s in filters.statuses %}checked{% endif %}>
+        {{ status_label.get(s, s) }}
+      </label>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="chips" title="Sponsorship">
+      {% for v in all_verdicts %}
+      <label class="chip {{ v|lower }}">
+        <input type="checkbox" name="verdict" value="{{ v }}" {% if v in filters.verdicts %}checked{% endif %}>
+        {{ v }}
+      </label>
+      {% endfor %}
+    </div>
+    <div class="chips" title="Tier">
+      {% for t in all_tiers %}
+      <label class="chip t{{ t[5:6] }}" title="{{ tier_hint.get(t, t) }}">
+        <input type="checkbox" name="tier" value="{{ t }}" {% if t in filters.tiers %}checked{% endif %}>
+        {{ tier_short.get(t, t) }}
+      </label>
+      {% endfor %}
+    </div>
+    <label class="f">Sort
+      <select name="sort">
+        {% if tab == 'tracker' %}
+        {% for s in ['applied', 'newest', 'default', 'tier', 'company', 'grad', 'oldest'] %}
+        <option value="{{ s }}" {% if filters.sort == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+        {% else %}
+        {% for s in ['newest', 'default', 'tier', 'company', 'grad', 'oldest'] %}
+        <option value="{{ s }}" {% if filters.sort == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+        {% endif %}
+      </select>
+    </label>
+    <label class="f">
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search title, company, location" aria-label="Search">
+    </label>
+    <div class="actions">
+      <button type="submit">Apply</button>
+      <a class="btn ghost" href="/?{% if tab == 'tracker' %}{{ tracker_qs }}{% else %}{{ canonical_qs }}{% endif %}">Reset</a>
+      <button type="submit" form="poll-now" class="ghost" onclick="this.textContent='Polling…'">Poll now</button>
+    </div>
+  </div>
+  <div class="filter-row">
+    <div class="checks">
+      {% if tab != 'tracker' %}
+      <label><input type="checkbox" name="new" value="1" {% if filters.new %}checked{% endif %}> new only</label>
+      <label><input type="checkbox" name="dismissed" value="1" {% if filters.dismissed %}checked{% endif %}> dismissed</label>
+      {% endif %}
+      <label><input type="checkbox" name="all_regions" value="1" {% if filters.all_regions %}checked{% endif %}> include non-US</label>
+    </div>
+    <details class="more">
+      <summary>More filters</summary>
+      <div class="more-body">
+        <label class="f">Company
+          <select name="company" multiple>
+            {% for c in companies %}
+            <option value="{{ c }}" {% if c in filters.companies %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="f">Grad window
+          <select name="grad" multiple>
+            {% for g in all_grads %}
+            <option value="{{ g }}" {% if g in filters.grads %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+    </details>
+  </div>
+</form>
+<form id="poll-now" method="post" action="/poll">
+  <input type="hidden" name="next" value="/?{{ query_string }}">
+</form>
+
+<main>
+  {% if not rows %}
+  <div class="empty">{% if tab == 'tracker' %}No applications in this view. Mark a job as applied from Inbox.{% else %}No postings match this view. Run <code>atspoll poll</code> or widen the filters.{% endif %}</div>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th>Age</th>
+        {% if tab == 'tracker' %}<th>Applied</th>{% endif %}
+        <th>Company</th>
+        <th>Title</th>
+        <th>Tier</th>
+        <th>Sponsor</th>
+        <th class="grad">Grad</th>
+        <th>YOE</th>
+        <th class="loc">Location</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    {% for row in rows %}
+    <tbody class="job{% if row.is_new %} is-new{% endif %}{% if row.yoe_conflict %} is-yoe-conflict{% endif %}" data-key="{{ row.key }}">
+      <tr class="head" onclick="toggleJob(event, this)">
+        <td>{% if row.is_new %}<span class="flag">NEW</span>{% endif %}</td>
+        <td class="age">{% if row.age_days == row.age_days %}{{ '%.0f'|format(row.age_days) }}d{% else %}?{% endif %}</td>
+        {% if tab == 'tracker' %}<td class="mono">{{ row.applied_short or '—' }}</td>{% endif %}
+        <td class="company">{{ row.company_name or row.company }}</td>
+        <td class="title">
+          <span class="name">{{ row.title }}</span>
+        </td>
+        <td class="tier t{{ row.early_career_tag[5:6] if row.early_career_tag.startswith('TIER_') else 'x' }}">{{ tier_short.get(row.early_career_tag, row.early_career_tag) }}</td>
+        <td>
+          <span class="pill {{ (row.gate_label or row.sponsorship_verdict)|lower }}{% if row.gate_label %} no{% endif %}">
+            {{ row.gate_label or row.sponsorship_verdict }}
+          </span>
+        </td>
+        <td class="grad {% if row.grad_window == 'OUTSIDE' %}out{% elif row.grad_window == 'INSIDE' %}in{% endif %}">
+          {{ grad_short.get(row.grad_window, row.grad_window) }}
+        </td>
+        <td class="mono yoe" {% if row.yoe_conflict %}title="Stated minimum is 3+; demoted, not dropped"{% endif %}>{{ row.stated_yoe if row.stated_yoe is not none else '—' }}{% if row.yoe_conflict %}!{% endif %}</td>
+        <td class="loc" title="{{ row.location }}">{{ row.location }}</td>
+        <td class="status-cell" onclick="event.stopPropagation()">
+          <form method="post" action="/postings/{{ row.key }}/status">
+            <input type="hidden" name="next" value="/?{{ query_string }}">
+            <select name="status" onchange="this.form.submit()">
+              {% for s in all_statuses %}
+              <option value="{{ s }}" {% if row.status == s %}selected{% endif %}>{{ status_label.get(s, s) }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </td>
+        <td class="x-cell" onclick="event.stopPropagation()">
+          <form method="post" action="/postings/{{ row.key }}/dismiss">
+            <input type="hidden" name="next" value="/?{{ query_string }}">
+            {% if row.dismissed %}
+            <input type="hidden" name="undo" value="1">
+            <button class="danger" type="submit" title="Restore">undo</button>
+            {% else %}
+            <button class="danger" type="submit" title="Hide permanently">dismiss</button>
+            {% endif %}
+          </form>
+        </td>
+      </tr>
+      <tr>
+        <td class="panel" colspan="{% if tab == 'tracker' %}12{% else %}11{% endif %}">
+          <div class="panel-inner">
+            <div class="meta">
+              <a href="{{ row.url }}" target="_blank" rel="noopener">Open posting</a>
+              <span class="mono">{{ row.key }}</span>
+              <span>posted {{ row.posted_short }} ({{ row.posted_at_field or '?' }})</span>
+              {% if row.applied_at %}<span>applied {{ row.applied_at }}</span>{% endif %}
+              {% if row.department %}<span>{{ row.department }}</span>{% endif %}
+            </div>
+            <div class="contacts">
+              {% if row.recruiter %}<span>recruiter {{ row.recruiter }}</span>{% endif %}
+              {% if row.hiring_manager %}<span>hiring manager {{ row.hiring_manager }}</span>{% endif %}
+              <a href="{{ row.linkedin_search }}" target="_blank" rel="noopener">LinkedIn recruiter</a>
+              <a href="{{ row.google_search }}" target="_blank" rel="noopener">Google (LinkedIn)</a>
+            </div>
+            {% if row.sponsor_evidence %}
+              {% for e in row.sponsor_evidence %}
+              <div class="clause {{ 'yes' if e.kind == 'sponsorship_yes' else 'clearance' if e.kind in ('clearance', 'itar') else 'no' }}">
+                <div class="mono" style="color:var(--muted);font-size:11px;margin-bottom:4px">{{ e.kind }} · {{ e.pattern }}</div>
+                {{ e.snippet }}
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="clause">No sponsorship clause matched. SILENT is unknown, not a no — ask the recruiter.</div>
+            {% endif %}
+            <div class="meta">
+              <span>YOE {{ row.stated_yoe if row.stated_yoe is not none else 'none stated' }}{% if row.yoe_evidence %} — {{ row.yoe_evidence[0].snippet }}{% endif %}</span>
+              <span>Grad {{ row.grad_window }}{% if row.grad_window_text %} — {{ row.grad_window_text }}{% endif %}</span>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+    {% endfor %}
+  </table>
+  {% endif %}
+</main>
+<script>
+  function toggleJob(event, row) {
+    if (event.target.closest("form, a, select, button, input")) return;
+    row.parentElement.classList.toggle("open");
+  }
+</script>
+</body>
+</html>

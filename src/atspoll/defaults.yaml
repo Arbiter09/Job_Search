@@ -1,0 +1,378 @@
+# Built-in defaults. Everything here can be overridden from your own config.yaml.
+# Run `atspoll config dump` to print the effective merged config, then paste any
+# section into config.yaml and edit it. Lists replace wholesale, they do not merge.
+#
+# Pattern syntax: entries are literal phrases matched case-insensitively with
+# word-boundary awareness. Prefix an entry with `re:` to supply a raw regex.
+
+runtime:
+  db_path: atspoll.db
+  cache_dir: .cache/atspoll
+  cache_ttl_seconds: 3600
+  default_days: 14
+  # NEW is first_seen_at within this window, not "first seen in the latest run".
+  # A second poll the same day must not clear flags on rows you have not triaged.
+  new_window_hours: 24
+
+http:
+  concurrency: 10
+  timeout_seconds: 30
+  user_agent: >-
+    atspoll/0.1 (personal job-search poller; low volume; contact via config user_agent)
+  min_interval_seconds: 0.35   # per host, before jitter
+  jitter_seconds: 0.4
+  retry_backoff: [1, 2, 4]     # seconds, applied to 429 and 5xx only
+
+graduation:
+  # Your graduation month, YYYY-MM. Postings restricted to a cohort you fall
+  # outside of are sorted down, never dropped.
+  date: 2026-05
+  context_keywords: [graduat, degree, completion, commencement, class of]
+  proximity_chars: 120
+
+years_of_experience:
+  # Lowest figure wins: postings routinely state a low bar in requirements and a
+  # higher one under "preferred qualifications".
+  # A range's second number is only accepted after an explicit joiner, and the
+  # leading (?<!\d) blocks partial numbers, so "2026 years" is not read as 20.
+  pattern: 're:(?<!\d)(\d{1,2})(?:\s*\+|\s*(?:-|–|to|or)\s*\d{1,2}\s*\+?)?\s*years?'
+  context_keywords: [experience, industry, professional, exp.]
+  proximity_chars: 80
+  max_plausible: 20
+  # Company history and other people's tenure are not a bar on the candidate.
+  ignore_nearby:
+    - years ago
+    - year ago
+    - alongside
+    - combined experience
+
+gating:
+  # Tiers 3 and 4 drop at this minimum. Tiers 1 and 2 are demoted instead:
+  # a false-positive extractor must not silently delete a new-grad row.
+  # An unstated bar is kept.
+  tier_1_drop_if_yoe_at_least: null
+  tier_2_drop_if_yoe_at_least: null
+  tier_3_drop_if_yoe_at_least: 3
+  tier_4_drop_if_yoe_at_least: 3
+  tier_1_demote_if_yoe_at_least: 3
+  tier_2_demote_if_yoe_at_least: 3
+
+titles:
+  # Checked first. Anything matching is tagged NOT_EARLY_CAREER and dropped.
+  exclude:
+    - senior
+    - sr.
+    - "re:(?<!\\w)sr(?!\\w)"
+    # "Staff Engineer" is senior; "Member of Technical Staff" is not.
+    - "re:(?<!technical )(?<!\\w)staff(?!\\w)"
+    - principal
+    - lead
+    - manager
+    - director
+    - head of
+    - architect
+    - distinguished
+    - fellow
+    - "re:(?<!\\w)iii(?!\\w)"
+    - "re:(?<!\\w)iv(?!\\w)"
+    - "re:(?<!\\w)(3|4|5)(?!\\w)"
+    # Apprenticeships and internships almost universally exclude sponsorship and
+    # frequently bar applicants who already hold a bachelor's or higher.
+    - intern
+    - internship
+    - co-op
+    - coop
+    - co-founder
+    - cofounder
+    - apprentice
+    - apprenticeship
+    - working student
+    - contract
+    - contractor
+    - temp
+    - part-time
+    - part time
+
+  # Non-software functions that otherwise sail through on a tier keyword: the
+  # broad tier 2 entries (`engineer i`, `associate engineer`) and the bare tier 1
+  # `new grad` match plenty of titles that never touch code. Without this list a
+  # search for entry-level SWE surfaces "Inbound Sales Development Representative
+  # - New Grad" and "Technical Support Engineer I".
+  #
+  # Deliberately *not* here: solutions engineer, implementation engineer,
+  # technical consultant and forward deployed engineer. Those are customer-facing
+  # but they write code, which is the whole point of tier 2.
+  exclude_functions:
+    - sales engineer
+    - presales
+    - pre-sales
+    - sales development
+    - sales representative
+    - account executive
+    - account manager
+    - business development
+    - customer success
+    - customer support
+    - technical support
+    - support engineer
+    - escalations engineer
+    - technical services engineer
+    - renewals
+    - recruiter
+    - recruiting
+    - sourcer
+    - marketing
+    - accountant
+    - paralegal
+    - counsel
+    - strategist
+
+  tier_1_explicit:
+    - software engineer i
+    - software engineer 1
+    - associate software engineer
+    - software developer i
+    - software developer 1
+    - associate software developer
+    - junior software engineer
+    - jr software engineer
+    - jr. software engineer
+    - entry level software engineer
+    - entry-level software engineer
+    - graduate software engineer
+    - new grad
+    - new graduate
+    - university graduate
+    - university grad
+    - college graduate
+    - campus hire
+    - early career
+    - early-career
+    - rotational program
+    - technology development program
+    - engineering development program
+
+  # Entry-level titles that do software work and draw a fraction of the applicants.
+  tier_2_adjacent:
+    - data engineer i
+    - associate data engineer
+    - junior data engineer
+    - platform engineer i
+    - associate platform engineer
+    - analytics engineer i
+    - associate analytics engineer
+    - solutions engineer i
+    - associate solutions engineer
+    - implementation engineer
+    - technical consultant i
+    - associate technical consultant
+    - forward deployed engineer
+    - associate forward deployed engineer
+    - member of technical staff
+    - associate member of technical staff
+    - site reliability engineer i
+    - associate site reliability engineer
+    - machine learning engineer i
+    - associate machine learning engineer
+    - associate engineer
+    - engineer i
+    - developer i
+    - programmer i
+    # YC / early-stage: keep these visible (Inbox is T1–T3). T2 so a 3+ YOE
+    # bar demotes instead of dropping — founding reqs often inflate years.
+    - founding engineer
+    - founding software engineer
+    - founding software developer
+    - founding backend engineer
+    - founding frontend engineer
+    - founding full stack engineer
+    - founding fullstack engineer
+    - founding platform engineer
+    - founding machine learning engineer
+    - founding ml engineer
+    - "re:0\\s*[-–to]+\\s*1\\s+engineer"
+
+  # Bare role titles carrying no seniority marker at all.
+  tier_3_untitled:
+    - software engineer
+    - software developer
+    - backend engineer
+    - back end engineer
+    - backend developer
+    - frontend engineer
+    - front end engineer
+    - frontend developer
+    - full stack engineer
+    - fullstack engineer
+    - full stack developer
+    - data engineer
+    - platform engineer
+    - infrastructure engineer
+    - systems engineer
+    - application engineer
+    - applications engineer
+    - application developer
+    - product engineer
+    - machine learning engineer
+    - ml engineer
+    - site reliability engineer
+    - devops engineer
+    - cloud engineer
+    - security engineer
+    - mobile engineer
+    - ios engineer
+    - android engineer
+    - web developer
+    - analytics engineer
+    - solutions engineer
+    - research engineer
+    - programmer
+
+  # A tier 2 or tier 3 title carrying one of these is not that tier: tier 4 is
+  # defined as exactly "a tier 2 title with a II suffix", so the suffix has to
+  # win over the base title. Kept separate from level_markers because tier 2
+  # titles legitimately contain a bare "I".
+  stretch_markers:
+    - "re:(?<!\\w)(ii|2)(?!\\w)"
+
+  # A tier 3 candidate is rejected if the title carries any of these.
+  level_markers:
+    - "re:(?<!\\w)(i|ii|iii|iv|v|vi)(?!\\w)"
+    - "re:(?<!\\w)[1-9](?!\\w)"
+    - "re:(?<!\\w)l[1-9](?!\\w)"
+    - junior
+    - jr
+    - jr.
+    - associate
+
+  # Master's plus research makes some of these plausible, so they are kept and
+  # sorted last rather than dropped.
+  tier_4_stretch:
+    - "re:(?<!\\w)(engineer|developer|programmer|consultant|scientist)\\s*[,-]?\\s*(ii|2)(?!\\w)"
+    - "re:(?<!\\w)member of technical staff\\s*[,-]?\\s*(ii|2)(?!\\w)"
+    - "re:(?<!\\w)level\\s*(ii|2)(?!\\w)"
+    - "re:(?<!\\w)l2(?!\\w)"
+
+sponsorship:
+  # Keys are `negative` / `positive` rather than `no` / `yes` because YAML parses
+  # bare no and yes as booleans.
+  #
+  # Negatives are checked first: a posting carrying boilerplate goodwill plus a
+  # specific refusal resolves to NO.
+  negative:
+    - "re:not able to (offer|provide) sponsorship"
+    - "re:unable to sponsor"
+    - "re:will not sponsor"
+    - "re:do(es)? not (offer|provide|sponsor)[^.]{0,40}sponsorship"
+    - "re:no (visa )?sponsorship (is )?(available|offered|provided)"
+    - "re:not (currently )?(be )?sponsoring"
+    - "re:cannot sponsor"
+    - "re:sponsorship is not available"
+    - "re:must be (legally )?authorized to work[^.]{0,60}without (the need for )?sponsorship"
+    - "re:permanent (work )?authorization is (a precondition|required)"
+    # Guards the reverse-order positive below: "we do not support H-1B" fires
+    # both, and same-sentence collisions resolve to the negative.
+    - "re:(not|never|cannot|unable to|do(es)? not|will not|won't)[^.]{0,25}(sponsor|support)[^.]{0,40}(?<!\\w)(H-?1B|F-?1|(?-i:OPT|CPT))(?!\\w)"
+
+  # Structurally closed rather than a visa-policy choice. Also forces a NO
+  # verdict and sets clearance_gated. An F-1/OPT candidate cannot take these.
+  clearance:
+    - "re:requires? (US|U\\.S\\.) citizenship"
+    - "re:must be a (US|U\\.S\\.) (citizen|person)"
+    # A requirements bullet that is nothing but "US Citizen". Anchored to the
+    # whole line so it cannot fire on "US citizens and green card holders welcome".
+    - "re:(?m)^[-*\\s]*(US|U\\.S\\.)\\s+citizens?(hip)?( (required|only))?\\s*$"
+    # Require a verb so "no security clearance required" stays silent.
+    - "re:(?<!not )(require[sd]?|must|active|current|obtain|eligible).{0,50}(security )?clearance"
+    - "re:(secret|top secret|ts/?sci) clearance"
+    - "re:(?<!\\w)ts/?sci(?!\\w)"
+    # FedRAMP / US-gov cloud personnel gates. "Experience with FedRAMP" is a
+    # skill and stays silent; access, comply, or citizenship language is closed.
+    - "re:may include (US|U\\.S\\.) citizenship"
+    - "re:u\\.?s\\.? government security requirements"
+    - "re:(access to|comply with).{0,80}(?<!\\w)fedramp"
+    - "re:(?<!\\w)fedramp.{0,120}(US|U\\.S\\.) citizenship"
+    - "re:(US|U\\.S\\.) citizenship.{0,120}(?<!\\w)fedramp"
+
+  # ITAR / EAR / US-person export-control gates. Same outcome as clearance:
+  # structurally closed, verdict NO. The SpaceX boilerplate names refugees and
+  # asylees and "eligible to obtain authorizations from the Department of
+  # State"; that license path is not a realistic F-1/OPT route, so it is a no.
+  itar:
+    - "re:(?<!\\w)ITAR(?!\\w)"
+    - "re:international traffic in arms"
+    - "re:export (control|regulations)"
+    - "re:to conform to.{0,80}export"
+    - "re:export administration regulations"
+    - "re:subject to (the )?EAR"
+    - "re:(US|U\\.S\\.) person"
+    - "re:(US|U\\.S\\.) citizen or national"
+    - "re:must be a.{0,80}(US|U\\.S\\.) citizen"
+    - "re:lawful,? permanent resident"
+    - "re:8 U\\.?S\\.?C\\.?"
+    - "re:asylee under"
+    - "re:refugee under"
+    - "re:required authorizations from the U\\.?S\\.? Department of State"
+
+  positive:
+    - "re:sponsorship (is )?available"
+    - "re:we (will|do) sponsor"
+    - "re:able to sponsor"
+    - "re:(offer|provide)[^.]{0,30}visa sponsorship"
+    - "re:(will )?consider (candidates )?(requiring|who require) sponsorship"
+    - "re:open to (candidates requiring )?sponsorship"
+    - "re:we sponsor (H-?1B|work visas|employment visas)"
+    # Visa tokens need word boundaries and OPT/CPT need to stay case-sensitive,
+    # or "stock options ... support" scores as a sponsorship commitment.
+    - "re:(?<!\\w)(?:H-?1B|F-?1|(?-i:OPT|STEM OPT|CPT))(?!\\w)[^.]{0,60}(sponsor|support)"
+    # Same idea in the order postings actually write it: "we support OPT candidates".
+    - "re:(?<!\\w)(sponsor|support)(s|ing|ed)?[^.]{0,30}(?<!\\w)(H-?1B|F-?1|(?-i:OPT|STEM OPT|CPT))(?!\\w)"
+
+output:
+  evidence_chars: 200
+  # Sponsorship verdicts excluded from the default terminal/CSV view.
+  hide_verdicts: ["NO"]
+  hide_tiers: []
+
+# Location filter. NON_US postings are dropped from the kept set. UNKNOWN
+# (bare "Remote", "Unspecified") is kept: many US employers omit the country.
+region:
+  drop_non_us: true
+  us:
+    - united states
+    - "re:(?<!\\w)u\\.?s\\.?a\\.?(?!\\w)"
+    - "re:(?<!\\w)u\\.s\\.(?!\\w)"
+    - "re:(?<!\\w)US(?!\\w)"
+    - "re:remote[^,]{0,24}(?<!\\w)(us|u\\.s\\.?|usa|united states)(?!\\w)"
+    - "re:(?<!\\w)(us|u\\.s\\.?|usa)(?!\\w)\\s*[-–/]?\\s*(remote|only|based)"
+    - anywhere in the us
+    - anywhere in the united states
+    - us-based
+    - "re:(?<!\\w)(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming|district of columbia)(?!\\w)"
+    - "re:,\\s*(A[LKZR]|C[AOT]|D[CE]|FL|GA|HI|I[ADL]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|P[AR]|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\\b"
+    - "re:(?<!\\w)(nyc|sf bay|bay area|silicon valley|los angeles|san francisco|san jose|palo alto|mountain view|seattle|redmond|bellevue|austin|dallas|houston|chicago|boston|denver|atlanta|miami|phoenix|portland|philadelphia|indianapolis|washington,? d\\.?c\\.?)(?!\\w)"
+  non_us:
+    - united kingdom
+    - "re:(?<!\\w)U\\.?K\\.?(?!\\w)"
+    # "mexico" is lookbehind-guarded so "New Mexico" stays US. "georgia" is a
+    # US state, so the country is not listed here.
+    - "re:(?<!new )(?<!\\w)mexico(?!\\w)"
+    - "re:(?<!\\w)(canada|germany|france|netherlands|ireland|israel|india|singapore|australia|japan|brazil|spain|sweden|poland|switzerland|denmark|norway|finland|italy|portugal|belgium|austria|czech|czechia|romania|hungary|ukraine|uae|united arab emirates|saudi arabia|south korea|korea|taiwan|hong kong|china|philippines|vietnam|indonesia|malaysia|thailand|new zealand|south africa|nigeria|kenya|argentina|chile|colombia|peru|greece|iceland|estonia|lithuania|latvia|belarus|armenia|slovakia|slovenia|croatia|serbia|bulgaria|cyprus|malta|luxembourg|morocco|egypt|pakistan|bangladesh|sri lanka)(?!\\w)"
+    - "re:(?<!\\w)(emea|apac|latam|anz|eu-only|europe only|european union|europe|north america|southeast asia|SEA|NZ)(?!\\w)"
+    - remote (canada)
+    - remote (uk)
+    - remote - uk
+    - remote - canada
+    - "re:(?<!\\w)(london|toronto|vancouver|montreal|ottawa|calgary|edmonton|winnipeg|quebec|berlin|munich|amsterdam|dublin|paris|singapore|sydney|melbourne|bangalore|bengaluru|hyderabad|pune|chennai|tel aviv|zurich|stockholm|copenhagen|warsaw|krakow|prague|brno|malmo|budapest|bucharest|athens|vilnius|tallinn|minsk|yerevan|hanoi|ho chi minh|reykjavik|sao paulo|sao jose dos campos|mexico city|tokyo|seoul|shenzhen|beijing|shanghai|taipei|lisbon|barcelona|madrid|milan|gurgaon|noida|british columbia)(?!\\w)"
+    # Country codes that are not US state abbreviations: ", CH" / "Remote - EE".
+    # Omit DE/IL/ID: those are Delaware, Illinois, and Idaho.
+    - "re:,\\s*(UK|GB|FR|NL|IE|SG|AU|JP|BR|ES|SE|PL|CH|DK|NO|FI|IT|PT|BE|AT|CZ|RO|HU|UA|AE|SA|KR|TW|HK|CN|PH|VN|MY|TH|NZ|ZA|MX|QC|EE|LT|IS|GR|SK|BG|HR|RS|BY|AM)(?!\\w)"
+    - "re:remote[^,]{0,24}(?<!\\w)(uk|gb|eu|canada|estonia|korea|vietnam|india)(?!\\w)"
+
+companies:
+  greenhouse: []
+  lever: []
+  ashby: []
+  workday: []
+  amazon: []
+  netflix: []

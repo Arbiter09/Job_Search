@@ -1,0 +1,12 @@
+---
+description: Save progress by committing and pushing to Arbiter09/Job_Search
+alwaysApply: true
+---
+
+# GitHub remote
+
+The canonical remote is https://github.com/Arbiter09/Job_Search (`origin`, branch `main`).
+
+After finishing a task that changes project files, create a git commit and `git push origin HEAD` so progress is saved. Do not wait to be asked again.
+
+Never commit `.env`, `atspoll.db`, `.cache/`, or `.venv/`. Never force-push `main`. Never skip hooks.

@@ -1,0 +1,13 @@
+graduation:
+  date: 2026-05
+
+runtime:
+  db_path: test.db
+  cache_ttl_seconds: 0
+
+companies:
+  greenhouse:
+    - acme
+  lever:
+    - acmelever
+  ashby: []

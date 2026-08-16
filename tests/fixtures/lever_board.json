@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ac978161-6f46-4f6b-ad9e-a258e642751c",
+    "text": "Software Engineer I",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "New York, New York",
+      "team": "Engineering",
+      "allLocations": ["New York, New York", "London, United Kingdom"]
+    },
+    "country": "US",
+    "workplaceType": "hybrid",
+    "description": "<div>We build the platform.</div>",
+    "descriptionPlain": "We build the platform.",
+    "lists": [
+      {
+        "text": "Requirements",
+        "content": "<li>BS or MS in Computer Science</li><li>0-2 years of professional experience</li>"
+      }
+    ],
+    "additional": "<div>We are not able to offer sponsorship for this position.</div>",
+    "additionalPlain": "We are not able to offer sponsorship for this position.",
+    "createdAt": 1723680000000,
+    "hostedUrl": "https://jobs.lever.co/acmelever/ac978161-6f46-4f6b-ad9e-a258e642751c",
+    "applyUrl": "https://jobs.lever.co/acmelever/ac978161-6f46-4f6b-ad9e-a258e642751c/apply"
+  },
+  {
+    "id": "missing-title",
+    "text": "",
+    "createdAt": 1723680000000
+  },
+  {
+    "id": "bb111111-2222-3333-4444-555555555555",
+    "text": "Data Engineer II",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Remote",
+      "team": "Data Platform"
+    },
+    "workplaceType": "remote",
+    "description": "<p>You will operate the warehouse.</p>",
+    "lists": [],
+    "additional": "<p>Visa sponsorship is available for this role.</p>",
+    "createdAt": 1711403416463,
+    "hostedUrl": "https://jobs.lever.co/acmelever/bb111111-2222-3333-4444-555555555555"
+  }
+]

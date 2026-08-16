@@ -1,0 +1,47 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "34413f8d-26bf-4bbc-8ade-eb309a0e2245",
+      "title": "Associate Software Engineer",
+      "location": "New York, NY (HQ)",
+      "secondaryLocations": [
+        {"location": "Remote (US)"},
+        {"location": "San Francisco, CA"}
+      ],
+      "department": "Engineering",
+      "team": "Backend",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "employmentType": "FullTime",
+      "descriptionHtml": "<p>Join the platform team.</p><p>We will consider candidates requiring sponsorship.</p>",
+      "descriptionPlain": "Join the platform team.\nWe will consider candidates requiring sponsorship.",
+      "publishedAt": "2026-08-12T17:12:35.753+00:00",
+      "jobUrl": "https://jobs.ashbyhq.com/acmeashby/34413f8d-26bf-4bbc-8ade-eb309a0e2245",
+      "applyUrl": "https://jobs.ashbyhq.com/acmeashby/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application"
+    },
+    {
+      "id": "unlisted-should-skip",
+      "title": "Software Engineer I",
+      "location": "Hidden",
+      "isListed": false,
+      "descriptionPlain": "Direct link only.",
+      "publishedAt": "2026-08-12T17:12:35.753+00:00",
+      "jobUrl": "https://jobs.ashbyhq.com/acmeashby/unlisted-should-skip"
+    },
+    {
+      "id": "html-only-body",
+      "title": "Data Engineer I",
+      "location": "Austin, TX",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "OnSite",
+      "department": "Data",
+      "descriptionHtml": "<p>Build pipelines.</p><p>4+ years of professional experience.</p>",
+      "descriptionPlain": "",
+      "publishedAt": "2026-07-01T00:00:00.000+00:00",
+      "jobUrl": "https://jobs.ashbyhq.com/acmeashby/html-only-body"
+    }
+  ]
+}

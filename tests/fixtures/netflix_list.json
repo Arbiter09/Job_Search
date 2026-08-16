@@ -1,0 +1,25 @@
+{
+  "count": 2,
+  "positions": [
+    {
+      "id": 790317755516,
+      "name": "Full Stack Software Engineer 4",
+      "posting_name": "Full Stack Software Engineer 4",
+      "location": "USA - Remote",
+      "locations": ["USA - Remote"],
+      "department": "Engineering",
+      "display_job_id": "JR42055",
+      "t_create": 1786406400,
+      "t_update": 1786406400,
+      "canonicalPositionUrl": "https://explore.jobs.netflix.net/careers/job/790317755516",
+      "job_description": ""
+    },
+    {
+      "id": 1,
+      "name": "Content Operations Coordinator",
+      "location": "Los Angeles",
+      "display_job_id": "JR1",
+      "t_create": 1786406400
+    }
+  ]
+}

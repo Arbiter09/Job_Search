@@ -1,0 +1,27 @@
+{
+  "total": 3,
+  "jobPostings": [
+    {
+      "title": "Software Development Engineer",
+      "externalPath": "/job/Office---Boise/Software-Development-Engineer_JR100508",
+      "locationsText": "Office - Boise",
+      "postedOn": "Posted 2 Days Ago",
+      "bulletFields": ["JR100508"],
+      "timeType": "Full time"
+    },
+    {
+      "title": "Implementations Team Lead",
+      "externalPath": "/job/Office---Boise/Implementations-Team-Lead_R11822",
+      "locationsText": "Office - Boise",
+      "postedOn": "Posted Today",
+      "bulletFields": ["R11822"]
+    },
+    {
+      "title": "Software Engineer I",
+      "externalPath": "/job/USA---Remote/Software-Engineer-I_R20001",
+      "locationsText": "USA - Remote",
+      "postedOn": "Posted Yesterday",
+      "bulletFields": ["R20001"]
+    }
+  ]
+}

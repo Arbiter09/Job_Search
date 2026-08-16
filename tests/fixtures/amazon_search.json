@@ -1,0 +1,30 @@
+{
+  "error": null,
+  "hits": 2,
+  "jobs": [
+    {
+      "id": "88ffe298-1dd0-4cff-87e9-c7f28fa7be9a",
+      "title": "Software Development Engineer, AWS OpenSearch",
+      "job_path": "/en/jobs/10502946/software-development-engineer-aws-opensearch",
+      "location": "US, TX, Austin",
+      "city": "Austin",
+      "normalized_location": "Austin, Texas, USA",
+      "country_code": "USA",
+      "posted_date": "August 15, 2026",
+      "updated_time": "2026-08-15T16:02:00Z",
+      "job_category": "Software Development",
+      "company_name": "Amazon Development Center U.S., Inc.",
+      "description": "<p>Build OpenSearch.</p>",
+      "basic_qualifications": "<p>We consider candidates requiring sponsorship.</p>",
+      "preferred_qualifications": "<p>Python.</p>"
+    },
+    {
+      "id": "ops-1",
+      "title": "Warehouse Operations Manager",
+      "job_path": "/en/jobs/1/warehouse-operations-manager",
+      "location": "US, TX, Dallas",
+      "posted_date": "August 14, 2026",
+      "description": "<p>Move boxes.</p>"
+    }
+  ]
+}

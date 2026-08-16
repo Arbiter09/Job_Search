@@ -1,0 +1,54 @@
+{
+  "jobs": [
+    {
+      "id": 8024328,
+      "internal_job_id": 3478701,
+      "title": "Software Engineer I, Platform",
+      "company_name": "Acme",
+      "updated_at": "2026-08-14T09:12:53-04:00",
+      "first_published": "2026-08-12T12:15:02-04:00",
+      "requisition_id": "JR11745",
+      "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/8024328",
+      "location": { "name": "San Francisco, California, United States" },
+      "offices": [{ "id": 1, "name": "San Francisco" }],
+      "departments": [{ "id": 2, "name": "Engineering" }],
+      "metadata": [
+        {
+          "id": 1,
+          "name": "Recruiter",
+          "value": {"name": "Ada Lovelace", "email": "ada@acme.test"}
+        },
+        {
+          "id": 2,
+          "name": "Hiring Manager",
+          "value": {"name": "Grace Hopper", "email": "grace@acme.test"}
+        }
+      ],
+      "content": "&lt;p&gt;&lt;strong&gt;About the role&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;We build the platform.&amp;nbsp;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;BS or MS in Computer Science&lt;/li&gt;&lt;li&gt;0-2 years of professional experience&lt;/li&gt;&lt;/ul&gt;&lt;script&gt;alert('x')&lt;/script&gt;&lt;p&gt;Acme is not able to offer sponsorship for this position.&lt;/p&gt;"
+    },
+    {
+      "id": 8024329,
+      "internal_job_id": 3478702,
+      "title": "Senior Staff Software Engineer",
+      "company_name": "Acme",
+      "updated_at": "2026-08-14T09:12:53-04:00",
+      "first_published": "2026-06-01T12:15:02-04:00",
+      "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/8024329",
+      "location": { "name": "Remote - US" },
+      "departments": [{ "id": 2, "name": "Engineering" }],
+      "content": "&lt;p&gt;10+ years of industry experience required.&lt;/p&gt;"
+    },
+    {
+      "id": 8024330,
+      "internal_job_id": 3478703,
+      "title": "Data Engineer II",
+      "company_name": "Acme",
+      "updated_at": "2026-08-14T09:12:53-04:00",
+      "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/8024330",
+      "location": { "name": "New York, New York, United States" },
+      "departments": [],
+      "content": "&lt;p&gt;Sponsorship is available for this role.&lt;/p&gt;"
+    }
+  ],
+  "meta": { "total": 3 }
+}

@@ -10,7 +10,7 @@ from conftest import make_posting
 
 def test_registered_sources():
     assert set(available_sources()) == {
-        "amazon", "ashby", "greenhouse", "lever", "netflix", "workday",
+        "amazon", "ashby", "github", "greenhouse", "lever", "netflix", "workday",
     }
     for source in available_sources():
         assert get_adapter(source) is not None

@@ -29,18 +29,21 @@ http:
 #   workday     https://{tenant}.{cluster}.myworkdayjobs.com/{site}
 #   amazon      https://www.amazon.jobs  (search.json; slug is unused, use `amazon`)
 #   netflix     https://explore.jobs.netflix.net  (Phenom JSON; slug `netflix`)
+#   github      public new-grad lists (slug `simplify` = SimplifyJobs listings.json)
 #
 # This list is software-product / infra / AI / fintech / data companies on
 # those public JSON feeds: Greenhouse / Lever / Ashby boards, Workday
 # career sites whose unauthenticated CXS jobs endpoint we could verify,
-# plus Amazon.jobs and Netflix Phenom. Midsize Greenhouse/Lever/Ashby slugs
-# were looked up in the LastRound AI ATS directory (CC BY 4.0) then
-# re-verified against the public APIs. Generic slugs that collided with a
-# different employer's board were left out. These still cannot be polled:
-# Google, Apple, Meta, Microsoft, Tesla (custom hosts that are HTML-only,
-# CSRF/401, or bot-walled); Shopify (Workday CXS returns 401); HashiCorp
-# (no separate public board after the IBM acquisition); Arm (iCIMS).
-# Work at a Startup is a login portal, not a jobs JSON feed.
+# plus Amazon.jobs and Netflix Phenom. Apple / Google / Tesla career sites
+# have no public jobs JSON; `github: simplify` pulls their apply links from
+# the SimplifyJobs/New-Grad-Positions listings.json instead. Midsize
+# Greenhouse/Lever/Ashby slugs were looked up in the LastRound AI ATS
+# directory (CC BY 4.0) then re-verified against the public APIs. Generic
+# slugs that collided with a different employer's board were left out.
+# These still cannot be polled directly: Meta, Microsoft (custom / 401);
+# Shopify (Workday CXS returns 401); HashiCorp (no separate public board
+# after the IBM acquisition); Arm (iCIMS). Work at a Startup is a login
+# portal, not a jobs JSON feed.
 #
 # Treat sponsorship language as unverified until a run classifies the req.
 companies:
@@ -620,3 +623,5 @@ companies:
     - amazon
   netflix:
     - netflix
+  github:
+    - simplify

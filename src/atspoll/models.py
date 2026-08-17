@@ -14,6 +14,7 @@ class Source(StrEnum):
     WORKDAY = "workday"
     AMAZON = "amazon"
     NETFLIX = "netflix"
+    GITHUB = "github"
 
 
 class Tier(StrEnum):

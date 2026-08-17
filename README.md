@@ -14,12 +14,15 @@ It exists to fix two specific failure modes in an F-1/OPT job search:
    this requisition's policy. The tool classifies from the primary source and
    always stores the clause it matched, so you read the sentence yourself.
 
-No scraping, no auth, no paid APIs. Greenhouse, Lever, and Ashby expose public
-JSON boards. Workday career sites that expose the same unauthenticated CXS jobs
-JSON the portal uses are also polled. Amazon.jobs and Netflix (Phenom) publish
-their own search JSON. Google, Apple, Meta, Microsoft, and Tesla host custom
-career sites that are HTML-only, CSRF/401, or bot-walled — those are not polled.
-iCIMS (Arm) still has no public jobs JSON.
+No scraping of employer career HTML, no auth, no paid APIs. Greenhouse, Lever, and
+Ashby expose public JSON boards. Workday career sites that expose the same
+unauthenticated CXS jobs JSON the portal uses are also polled. Amazon.jobs and
+Netflix (Phenom) publish their own search JSON. Apple, Google, and Tesla have no
+public jobs JSON; their early-career apply links are pulled from the public
+[SimplifyJobs/New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions)
+`listings.json` on GitHub (not from careers.google.com / jobs.apple.com /
+tesla.com). Meta and Microsoft still have no usable public feed. iCIMS (Arm)
+still has no public jobs JSON.
 
 Target profile encoded in `config.yaml`: MS grad, F-1 OPT, graduation `2026-05`.
 Anywhere in the United States is in scope, including US-remote.
@@ -293,6 +296,7 @@ are frequently not the company name. Verify before trusting.
 | Workday | `{tenant}.{cluster}.myworkdayjobs.com/{site}` | `POST .../wday/cxs/{tenant}/{site}/jobs` (the portal's own JSON; no HTML scrape) |
 | Amazon | `amazon.jobs` | `GET amazon.jobs/en/search.json` |
 | Netflix | `explore.jobs.netflix.net` | `GET .../api/apply/v2/jobs` (Phenom JSON) |
+| GitHub lists | slug `simplify` | `GET raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/dev/.github/scripts/listings.json` (Apple / Google / Tesla apply links only) |
 
 Add the slug under the matching source in `config.yaml`, then run `atspoll poll`.
 A slug that 404s is reported at the end of the run under **Unresolved slugs** and
@@ -309,19 +313,20 @@ only fetch requisition text for software-shaped titles, so a 2,000-job board
 does not download every non-software req. Amazon.jobs is queried for software
 engineer / intern / new-grad titles; Netflix is the same idea on Phenom.
 
-Google, Apple, Meta, Microsoft, and Tesla are not in the list: their career
-sites do not expose an unauthenticated jobs JSON we can call the way Greenhouse
-or Amazon.jobs do. Polling them would mean parsing HTML or bypassing bot walls,
-which this tool does not do.
+Apple, Google, and Tesla apply links come from the SimplifyJobs new-grad JSON,
+not from those employers' career sites. Those rows have no requisition text, so
+sponsorship stays `SILENT` until you open the apply URL. Closed listings on the
+GitHub file are skipped. Meta and Microsoft are still out: no public jobs JSON
+and they are not on that filtered GitHub slice.
 
 ## Adding a source
 
 Subclass `BaseAdapter`, implement `url(slug)` and `parse(slug, payload)` returning
 `Posting` records, and register the class in `src/atspoll/adapters/__init__.py`.
 The pipeline, store, classifier and UI need no changes. Greenhouse, Lever, Ashby,
-Workday, Amazon, and Netflix are already registered. Workday and Netflix override
-`collect()` because the list is paginated and the requisition body is a second
-GET. Amazon paginates `search.json` but the list already includes the body.
+Workday, Amazon, Netflix, and GitHub lists are already registered. Workday and
+Netflix override `collect()` to paginate; Amazon paginates `search.json`; GitHub
+lists are one GET of listings.json filtered to Apple / Google / Tesla.
 
 ## Editing patterns without touching code
 
@@ -358,8 +363,9 @@ the clause before acting on it. That is the point of the tool, not a caveat.
 No auto-apply. No LinkedIn or Indeed scraping, both of which prohibit it and both
 of which will block you. No paid APIs. No iCIMS. No HTML scraping of career
 pages. Workday is polled only through the public CXS JSON the career site
-already loads; boards that return 401 stay out. Google, Apple, Meta, Microsoft,
-and Tesla stay out for the same reason. Poll, classify, triage.
+already loads; boards that return 401 stay out. Apple / Google / Tesla career
+HTML stays out; their GitHub-list apply links are a secondary source without
+req text. Poll, classify, triage.
 
 ## Tests
 

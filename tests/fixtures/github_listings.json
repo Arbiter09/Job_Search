@@ -1,0 +1,64 @@
+[
+  {
+    "source": "Simplify",
+    "category": "Software",
+    "company_name": "Google",
+    "id": "google-campus-1",
+    "title": "Software Engineer - Early Career - Campus",
+    "active": true,
+    "is_visible": true,
+    "date_posted": 1786406400,
+    "date_updated": 1786406400,
+    "url": "https://www.google.com/about/careers/applications/jobs/results/78703249065943750",
+    "locations": ["Mountain View, CA", "Seattle, WA"],
+    "sponsorship": "Other"
+  },
+  {
+    "source": "Simplify",
+    "category": "Software",
+    "company_name": "Apple",
+    "id": "apple-closed",
+    "title": "Software Engineer - Early Career",
+    "active": false,
+    "is_visible": true,
+    "date_posted": 1786406400,
+    "url": "https://jobs.apple.com/en-us/details/200000000",
+    "locations": ["Cupertino, CA"]
+  },
+  {
+    "source": "Simplify",
+    "category": "Hardware",
+    "company_name": "Tesla",
+    "id": "tesla-tech",
+    "title": "Engineering Technician - Self-Driving",
+    "active": true,
+    "is_visible": true,
+    "date_posted": 1786406400,
+    "url": "https://www.tesla.com/careers/search/job/270886",
+    "locations": ["Fremont, CA"]
+  },
+  {
+    "source": "Simplify",
+    "category": "Software",
+    "company_name": "Stripe",
+    "id": "stripe-ng",
+    "title": "Software Engineer, New Grad",
+    "active": true,
+    "is_visible": true,
+    "date_posted": 1786406400,
+    "url": "https://boards.greenhouse.io/stripe/jobs/1",
+    "locations": ["SF"]
+  },
+  {
+    "source": "Simplify",
+    "category": "Software",
+    "company_name": "Tesla",
+    "id": "tesla-ai",
+    "title": "AI Engineer - Whole Body Controls - Optimus",
+    "active": true,
+    "is_visible": true,
+    "date_posted": 1786406400,
+    "url": "https://www.tesla.com/careers/search/job/275999",
+    "locations": ["Palo Alto, CA"]
+  }
+]

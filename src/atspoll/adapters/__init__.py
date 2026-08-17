@@ -5,6 +5,7 @@ from __future__ import annotations
 from .amazon import AmazonAdapter
 from .ashby import AshbyAdapter
 from .base import BaseAdapter, to_utc
+from .github import GitHubAdapter
 from .greenhouse import GreenhouseAdapter
 from .lever import LeverAdapter
 from .netflix import NetflixAdapter
@@ -17,6 +18,7 @@ _REGISTRY: dict[str, type[BaseAdapter]] = {
     WorkdayAdapter.source: WorkdayAdapter,
     AmazonAdapter.source: AmazonAdapter,
     NetflixAdapter.source: NetflixAdapter,
+    GitHubAdapter.source: GitHubAdapter,
 }
 
 
@@ -37,6 +39,7 @@ __all__ = [
     "AmazonAdapter",
     "AshbyAdapter",
     "BaseAdapter",
+    "GitHubAdapter",
     "GreenhouseAdapter",
     "LeverAdapter",
     "NetflixAdapter",

@@ -123,8 +123,9 @@ class AmazonAdapter(BaseAdapter):
         posted_at, field = _posted_at(job)
         body = "\n\n".join(part for part in (
             strip_html(job.get("description")),
-            strip_html(job.get("basic_qualifications")),
-            strip_html(job.get("preferred_qualifications")),
+            _labelled("Basic Qualifications", job.get("basic_qualifications")),
+            _labelled("Preferred Qualifications",
+                      job.get("preferred_qualifications")),
         ) if part)
         recruiter, hiring_manager = contacts_from_job(text=body)
         url = path if path.startswith("http") else f"https://www.amazon.jobs{path}"
@@ -143,6 +144,16 @@ class AmazonAdapter(BaseAdapter):
             recruiter=recruiter,
             hiring_manager=hiring_manager,
         )
+
+
+def _labelled(heading: str, raw: Any) -> str:
+    """Amazon ships the two qualification lists as unheaded fields.
+
+    The classifier reads a required list differently from a preferred one, so
+    the heading has to exist in the flattened body for it to tell them apart.
+    """
+    text = strip_html(raw)
+    return f"{heading}\n\n{text}" if text else ""
 
 
 def _location(job: dict) -> str:

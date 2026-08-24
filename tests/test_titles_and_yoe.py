@@ -2,7 +2,7 @@
 
 import pytest
 
-from atspoll.classify import extract_min_yoe, make_classifier, tag_title
+from atspoll.classify import extract_stated_yoe, make_classifier, tag_title
 from atspoll.models import Tier
 from conftest import make_posting
 
@@ -173,11 +173,11 @@ def test_customer_facing_engineering_survives_the_function_filter(title, pattern
 # -- years of experience --------------------------------------------------
 
 def yoe(text, config):
-    return extract_min_yoe(text, config.yoe_pattern,
-                           config.section("years_of_experience"))[0]
+    return extract_stated_yoe(text, config.yoe_pattern,
+                              config.section("years_of_experience"))[0]
 
 
-def test_lowest_figure_wins_across_requirements_and_preferred(config):
+def test_a_preferred_section_does_not_raise_the_required_bar(config):
     body = (
         "Requirements:\n- BS in Computer Science\n"
         "- 2 years of professional experience building web services\n"
@@ -185,6 +185,86 @@ def test_lowest_figure_wins_across_requirements_and_preferred(config):
         "- 5 years of experience with distributed systems\n"
     )
     assert yoe(body, config) == 2
+
+
+def test_a_required_list_is_conjunctive_so_its_highest_bullet_is_the_bar(config):
+    # Amazon's Basic Qualifications, near verbatim. Every bullet is required, so
+    # the one-year floor is not the bar the three-year bullet sets.
+    body = (
+        "Basic Qualifications\n\n"
+        "- 3+ years of non-internship professional software development "
+        "experience\n\n"
+        "- 2+ years of non-internship design or architecture of new and "
+        "existing systems experience\n\n"
+        "- 1+ years of Object Oriented Design experience\n\n"
+        "- Bachelor's degree in computer science or equivalent\n\n"
+        "Preferred Qualifications\n\n"
+        "- 1+ years of experience with AWS\n"
+    )
+    assert yoe(body, config) == 3
+
+
+def test_alternatives_inside_one_bullet_keep_the_lowest_figure(config):
+    # A degree ladder is a choice, not a conjunction: the master's route is open.
+    body = (
+        "Minimum Qualifications\n"
+        "- BS and 5 years of professional experience, or MS and 2 years of "
+        "professional experience\n"
+    )
+    assert yoe(body, config) == 2
+
+
+def test_a_degree_equivalency_is_not_a_bar_on_a_degree_holder(config):
+    # SpaceX's house style. The four years replace the degree; the bullet under
+    # it is the only thing asked of someone who has one, and the equivalency
+    # clause must not silence it either.
+    body = (
+        "BASIC QUALIFICATIONS:\n\n"
+        "- Bachelor's degree in computer science; OR 4+ years of professional "
+        "experience building software in lieu of a degree\n\n"
+        "- 1+ years of experience in full stack development\n"
+    )
+    assert yoe(body, config) == 1
+
+
+def test_a_figure_only_a_nice_to_have_asks_for_is_not_a_bar(config):
+    body = (
+        "NICE TO HAVES:\n\n"
+        "- 10+ years shipping production software\n\n"
+        "- You're proficient with React and TypeScript\n"
+    )
+    assert yoe(body, config) is None
+
+
+def test_a_bar_stated_without_the_word_experience_is_read(config):
+    # Snorkel's Platform req: the gate missed this entirely while "5+ years"
+    # sat under a heading with no "experience" anywhere near it.
+    body = (
+        "What You'll Bring\n\n"
+        "- 5+ years building platform infrastructure, backend services, or "
+        "data systems in production\n\n"
+        "- Strong proficiency in Python\n"
+    )
+    assert yoe(body, config) == 5
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("3+ years working on distributed systems", 3),
+    ("4 years of software development", 4),
+    ("2+ years as a backend engineer", 2),
+])
+def test_bars_phrased_as_an_activity_rather_than_experience(text, expected, config):
+    assert yoe(text, config) == expected
+
+
+@pytest.mark.parametrize("text", [
+    # The activity has to follow the figure directly, or every company blurb
+    # that mentions how long it has been shipping becomes a requirement.
+    "For 10 years, we have been building tools for developers.",
+    "Must be 18 years of age or older",
+])
+def test_prose_that_merely_mentions_years_is_not_a_bar(text, config):
+    assert yoe(text, config) is None
 
 
 @pytest.mark.parametrize("text,expected", [
@@ -259,6 +339,32 @@ def test_tier_4_with_no_stated_experience_is_kept(config):
 def test_tier_3_with_three_years_required_is_dropped(config):
     assert classify_body(config, "Software Engineer",
                          "3+ years of industry experience.") is None
+
+
+def test_tier_3_whose_required_list_starts_at_three_years_is_dropped(config):
+    body = (
+        "Basic Qualifications\n\n"
+        "- 3+ years of non-internship professional software development "
+        "experience\n\n"
+        "- 1+ years of Object Oriented Design experience\n"
+    )
+    assert classify_body(config, "Software Engineer, S3 Discovery", body) is None
+
+
+def test_tier_3_whose_bar_omits_the_word_experience_is_dropped(config):
+    body = ("What You'll Bring\n\n"
+            "- 5+ years building platform infrastructure, backend services, or "
+            "data systems in production\n")
+    assert classify_body(config, "Software Engineer - Platform", body) is None
+
+
+def test_a_new_grad_req_with_an_age_floor_is_not_flagged(config):
+    posting = classify_body(
+        config, "Software Development Engineer, Early Career - 2026",
+        "Basic Qualifications\n\n- Must be 18 years of age or older\n")
+    assert posting is not None
+    assert posting.stated_yoe is None
+    assert posting.yoe_conflict is False
 
 
 def test_tier_3_with_two_years_is_kept(config):

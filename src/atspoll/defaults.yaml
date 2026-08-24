@@ -31,20 +31,110 @@ graduation:
   proximity_chars: 120
 
 years_of_experience:
-  # Lowest figure wins: postings routinely state a low bar in requirements and a
-  # higher one under "preferred qualifications".
   # A range's second number is only accepted after an explicit joiner, and the
   # leading (?<!\d) blocks partial numbers, so "2026 years" is not read as 20.
   pattern: 're:(?<!\d)(\d{1,2})(?:\s*\+|\s*(?:-|–|to|or)\s*\d{1,2}\s*\+?)?\s*years?'
   context_keywords: [experience, industry, professional, exp.]
   proximity_chars: 80
   max_plausible: 20
-  # Company history and other people's tenure are not a bar on the candidate.
+
+  # A bar is often stated without the word "experience": "5+ years building
+  # platform infrastructure". These only count when they follow the figure
+  # directly (an "of"/"in"/"as a" filler aside), so an About section reading
+  # "for 10 years we have been building ..." is still not a requirement.
+  context_after:
+    - building
+    - developing
+    - designing
+    - architecting
+    - writing
+    - coding
+    - programming
+    - engineering
+    - working
+    - operating
+    - running
+    - shipping
+    - delivering
+    - maintaining
+    - scaling
+    - supporting
+    - contributing
+    - hands-on
+    - professional
+    - industry
+    - relevant
+    - software
+    - backend
+    - back-end
+    - frontend
+    - front-end
+    - full-stack
+    - fullstack
+    - production
+    - technical
+    - post-college
+
+  # Company history, other people's tenure, and age floors are not a bar on the
+  # candidate. Neither is a degree equivalency: "a BS, or 4+ years in lieu of a
+  # degree" asks nothing of an applicant who holds the degree.
   ignore_nearby:
     - years ago
     - year ago
     - alongside
     - combined experience
+    - years of age
+    - years old
+    - in lieu of
+    - without a degree
+    - instead of a degree
+
+  # Bullets under these headings are conjunctive, so the section is scored by
+  # its highest line: "3+ years of development" alongside "1+ years of object
+  # oriented design" is a three-year bar. Matched at the start of a short
+  # non-bullet line.
+  required_headings:
+    - requirement
+    - required qualification
+    - required skills
+    - required experience
+    - basic qualification
+    - minimum qualification
+    - qualification
+    - what you'll bring
+    - what you will bring
+    - what you bring
+    - what we're looking for
+    - what we are looking for
+    - who you are
+    - about you
+    - your experience
+    - you must have
+    - must have
+    - skills and experience
+    - experience and skills
+    - skills you'll need
+    - skills you will need
+    - what you'll need
+    - what you will need
+    - what you need
+
+  # A figure under one of these never sets the bar: a posting that calls a
+  # qualification optional is not asking for it.
+  preferred_headings:
+    - preferred
+    - nice to have
+    - nice-to-have
+    - nice if you have
+    - bonus
+    - desired
+    - good to have
+    - great to have
+    - also great
+    - extra credit
+    - even better
+    - what will set you apart
+    - you might also have
 
 gating:
   # Tiers 3 and 4 drop at this minimum. Tiers 1 and 2 are demoted instead:

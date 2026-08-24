@@ -10,12 +10,12 @@ from .grad import classify_grad_window
 from .region import classify_region
 from .sponsorship import classify_sponsorship
 from .titles import tag_title
-from .yoe import extract_min_yoe
+from .yoe import extract_stated_yoe
 
 log = logging.getLogger("atspoll.classify")
 
 __all__ = ["Classifier", "make_classifier", "tag_title", "classify_sponsorship",
-           "classify_grad_window", "classify_region", "extract_min_yoe"]
+           "classify_grad_window", "classify_region", "extract_stated_yoe"]
 
 
 class Classifier:
@@ -61,7 +61,7 @@ class Classifier:
             return None
 
         body = posting.description_text
-        stated_yoe, yoe_evidence = extract_min_yoe(
+        stated_yoe, yoe_evidence = extract_stated_yoe(
             body, self.yoe_pattern, self.yoe_settings, self.evidence_chars)
 
         # Tiers 3/4 drop at the bar. Tiers 1/2 are demoted (kept, sorted low)

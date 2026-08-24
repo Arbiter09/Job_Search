@@ -152,7 +152,7 @@ intern, and similar). Then, in order:
 
 1. **Region.** Foreign-only locations are dropped. Any US city or "United
    States" keeps the posting, even on a mixed list.
-2. **Years of experience.** A stated minimum of 3+ **drops** tiers 3 and 4.
+2. **Years of experience.** A stated bar of 3+ **drops** tiers 3 and 4.
    Tiers 1 and 2 are **demoted** (`yoe_conflict`): kept, flagged, sorted low.
    A false-positive extractor must not silently delete a new-grad row.
 3. **Sponsorship / ITAR / clearance.** Verdict and evidence are recorded.
@@ -254,13 +254,30 @@ first match wins.
 
 ## Years of experience
 
-The body is scanned for a years-of-experience requirement. The **lowest** figure
-found wins ("2 years required, 5 preferred" stays). Company-history phrasing
-(`formed 15 years ago`) and other people's tenure (`alongside engineers with
-10+ years`) are ignored. An unstated bar is kept. The value is stored in
+The body is scanned for a years-of-experience requirement. Where the figure sits
+decides how it is read, because a requisition states years in several places and
+the numbers are not interchangeable:
+
+- Under a **required** heading (`Basic Qualifications`, `What You'll Bring`,
+  `Requirements`) the bullets are conjunctive, so the **highest** line is the
+  bar. Amazon asking for "3+ years of professional development" and "1+ years of
+  object oriented design" is a three-year bar, not a one-year one.
+- **Within one line** the lowest figure wins, because alternatives inside a
+  bullet are a choice: "a BS and 4 years, or an MS and 2 years" is two years.
+- Under a **preferred** or **nice to have** heading, nothing sets the bar. A
+  posting that calls a qualification optional is not asking for it.
+- **Outside any section** the lowest figure in the body wins: loose prose gives
+  no way to tell a bar from a passing mention.
+
+A bar does not have to contain the word "experience" — `5+ years building
+platform infrastructure` counts, as long as the activity follows the figure
+directly. Company history (`formed 15 years ago`, `for 10 years we have been
+building`), other people's tenure (`alongside engineers with 10+ years`), age
+floors (`18 years of age`) and degree equivalencies (`4+ years in lieu of a
+degree`) are all ignored. An unstated bar is kept. The value is stored in
 `stated_yoe`.
 
-- **Tiers 3 and 4** drop if the minimum is 3 or more.
+- **Tiers 3 and 4** drop if the bar is 3 or more.
 - **Tiers 1 and 2** are demoted: kept, `yoe_conflict` set, sorted to the bottom,
   YOE shown in red with `!`. A "new grad" req that asks for 3+ years is
   mislabeled, but a false positive in the extractor must not silently delete the

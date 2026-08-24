@@ -17,6 +17,10 @@ def test_parse_keeps_software_roles_and_joins_qualifications():
     assert "Austin, Texas, USA" in first.location
     assert "consider candidates requiring sponsorship" in first.description_text
     assert "<p>" not in first.description_text
+    # The two qualification fields arrive unheaded; the experience gate reads a
+    # required list differently from a preferred one, so the labels must survive.
+    assert "Basic Qualifications\n\nWe consider" in first.description_text
+    assert "Preferred Qualifications\n\nPython." in first.description_text
     assert first.posted_at == datetime(2026, 8, 15, 16, 2, tzinfo=timezone.utc)
     assert first.url.endswith("/en/jobs/10502946/software-development-engineer-aws-opensearch")
 

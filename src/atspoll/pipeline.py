@@ -27,6 +27,7 @@ class RunResult:
     kept: list[Posting] = field(default_factory=list)
     new_keys: list[str] = field(default_factory=list)
     unresolved: list[tuple[str, str]] = field(default_factory=list)
+    empty: list[tuple[str, str]] = field(default_factory=list)
     errors: list[tuple[str, str, str]] = field(default_factory=list)
     fetched: int = 0
     dropped: int = 0
@@ -42,6 +43,7 @@ class RunResult:
             "dropped": self.dropped,
             "new": len(self.new_keys),
             "unresolved": len(self.unresolved),
+            "empty": len(self.empty),
             "errors": len(self.errors),
         }
 
@@ -126,6 +128,11 @@ async def poll(
         if outcome.error:
             result.errors.append((outcome.source, outcome.slug, outcome.error))
             continue
+        # A slug that moved to another ATS keeps answering 200 with an empty
+        # list, so without this the board just quietly stops contributing.
+        if outcome.raw_count == 0:
+            result.empty.append((outcome.source, outcome.slug))
+            store.record_unresolved(run_id, outcome.source, outcome.slug, "empty")
         for posting in outcome.postings:
             if classifier is not None:
                 classified = classifier(posting)

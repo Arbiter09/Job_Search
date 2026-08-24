@@ -203,6 +203,12 @@ def render_summary(console: Console, result: Any, store_summary: dict) -> None:
         console.print("[bold red]Unresolved slugs[/] (404 on their source, fix in config.yaml):")
         for source, slug in sorted(result.unresolved):
             console.print(f"  - {source}: [bold]{slug}[/]")
+    if getattr(result, "empty", None):
+        console.print()
+        console.print("[bold yellow]Empty boards[/] (200 with no postings; the slug has "
+                      "usually moved to another ATS):")
+        for source, slug in sorted(result.empty):
+            console.print(f"  - {source}: [bold]{slug}[/]")
     if result.errors:
         console.print()
         console.print("[bold red]Errors[/]:")

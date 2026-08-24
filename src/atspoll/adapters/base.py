@@ -31,6 +31,18 @@ class BaseAdapter(ABC):
     def parse(self, slug: str, payload: Any) -> list[Posting]:
         """Normalize a raw payload into Posting records."""
 
+    def raw_count(self, payload: Any) -> int | None:
+        """Rows in the payload before parsing drops any of them.
+
+        Covers the shapes the GET-based sources use: Lever returns a bare list,
+        Greenhouse and Ashby wrap theirs in `jobs`.
+        """
+        if isinstance(payload, list):
+            return len(payload)
+        if isinstance(payload, dict) and isinstance(payload.get("jobs"), list):
+            return len(payload["jobs"])
+        return None
+
     async def collect(self, slug: str, fetcher: Fetcher) -> FetchOutcome:
         url = self.url(slug)
         try:
@@ -51,7 +63,7 @@ class BaseAdapter(ABC):
         log.info("fetched", extra={"source": self.source, "slug": slug,
                                    "postings": len(postings), "cached": from_cache})
         return FetchOutcome(source=self.source, slug=slug, postings=postings,
-                            from_cache=from_cache)
+                            from_cache=from_cache, raw_count=self.raw_count(payload))
 
 
 def to_utc(value: Any) -> datetime | None:

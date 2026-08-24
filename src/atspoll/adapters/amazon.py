@@ -68,6 +68,7 @@ class AmazonAdapter(BaseAdapter):
         seen: set[str] = set()
         postings: list[Posting] = []
         from_cache = True
+        raw = 0
         try:
             for query in QUERIES:
                 offset = 0
@@ -83,6 +84,7 @@ class AmazonAdapter(BaseAdapter):
                     if not isinstance(payload, dict):
                         break
                     batch = [j for j in (payload.get("jobs") or []) if isinstance(j, dict)]
+                    raw += len(batch)
                     for job in batch:
                         posting = self._one(job)
                         if posting is None or posting.job_id in seen:
@@ -109,7 +111,7 @@ class AmazonAdapter(BaseAdapter):
         log.info("fetched", extra={"source": self.source, "slug": slug,
                                    "postings": len(postings), "cached": from_cache})
         return FetchOutcome(source=self.source, slug=slug, postings=postings,
-                            from_cache=from_cache)
+                            from_cache=from_cache, raw_count=raw)
 
     def _one(self, job: dict) -> Posting | None:
         title = (job.get("title") or "").strip()

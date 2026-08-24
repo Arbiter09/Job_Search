@@ -317,6 +317,50 @@ titles:
     - solutions engineer
     - research engineer
     - programmer
+    # Amazon and several large-enterprise boards title the base SWE role
+    # "Software Development Engineer", which the two entries above miss.
+    - software development engineer
+    - software development engineer i
+    # AI-native titles. These are overwhelmingly posted without a level and are
+    # a large share of current early-career openings.
+    - ai engineer
+    - applied ai engineer
+    - artificial intelligence engineer
+    - deep learning engineer
+    - computer vision engineer
+    - nlp engineer
+    - applied scientist
+    - machine learning scientist
+    - machine learning researcher
+    - research scientist
+    - data scientist
+    # Quant shops post these as the entry role; the bar is high but the
+    # sponsorship rate is too.
+    - quantitative developer
+    - quantitative engineer
+    # Software specialisms that carry no seniority marker.
+    - firmware engineer
+    - embedded software engineer
+    - performance engineer
+    - compiler engineer
+    - distributed systems engineer
+    - developer experience engineer
+    - developer productivity engineer
+    - cybersecurity engineer
+    - security software engineer
+    - production engineer
+    - graphics engineer
+    - gameplay engineer
+    - robotics software engineer
+    - build engineer
+    - release engineer
+    - software tools engineer
+    # Scoped to software: a bare "test engineer" matches laser, EMC, and flight
+    # test reqs, which are hardware roles.
+    - software test engineer
+    - test automation engineer
+    - software engineer in test
+    - sdet
 
   # A tier 2 or tier 3 title carrying one of these is not that tier: tier 4 is
   # defined as exactly "a tier 2 title with a II suffix", so the suffix has to

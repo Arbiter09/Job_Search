@@ -163,3 +163,8 @@ class FetchOutcome:
     unresolved: bool = False
     error: str | None = None
     from_cache: bool = False
+    # Rows the source returned before any filtering. Zero means the board
+    # answered 200 with nothing on it, which a moved or renamed slug does
+    # indistinguishably from a real board with no openings. None means the
+    # adapter could not tell.
+    raw_count: int | None = None

@@ -115,6 +115,46 @@ async def test_collect_paginates_then_fetches_software_details_only(monkeypatch)
 
 
 @respx.mock
+async def test_pagination_survives_a_tenant_that_reports_total_only_once(monkeypatch):
+    # Several tenants (Morningstar among them) send the real total on page 1 and
+    # 0 on every page after. Trusting the later value stopped the board at one
+    # page and silently capped large Workday boards.
+    from atspoll.adapters import workday as workday_mod
+    monkeypatch.setattr(workday_mod, "PAGE_SIZE", 2)
+
+    listing = load_fixture("workday_list.json")
+    page1 = {"total": 3, "jobPostings": listing["jobPostings"][:2]}
+    page2 = {"total": 0, "jobPostings": listing["jobPostings"][2:]}
+    jobs_route = respx.post(JOBS).mock(side_effect=[
+        httpx.Response(200, json=page1),
+        httpx.Response(200, json=page2),
+    ])
+    respx.get(DETAIL).mock(
+        return_value=httpx.Response(200, json=load_fixture("workday_detail.json")))
+    respx.get(DETAIL_REMOTE).mock(return_value=httpx.Response(200, json={
+        "jobPostingInfo": {
+            "title": "Software Engineer I",
+            "jobDescription": "<p>Write Python.</p>",
+            "location": "USA - Remote",
+            "startDate": "2026-08-15",
+            "jobReqId": "R20001",
+            "externalUrl": "https://example.test/R20001",
+        },
+    }))
+    lead_path = listing["jobPostings"][1]["externalPath"]
+    lead_url = ("https://clearwateranalytics.wd1.myworkdayjobs.com/wday/cxs/"
+                f"clearwateranalytics/Clearwater_Analytics_Careers{lead_path}")
+    respx.get(lead_url).mock(return_value=httpx.Response(200, json={}))
+
+    async with Fetcher(min_interval=0, jitter=0, backoff=[0, 0]) as fetcher:
+        outcome = await WorkdayAdapter().collect(SLUG, fetcher)
+
+    assert jobs_route.call_count == 2
+    assert outcome.raw_count == 3
+    assert [p.job_id for p in outcome.postings] == ["JR100508", "R20001"]
+
+
+@respx.mock
 async def test_collect_marks_a_404_slug_unresolved_without_retrying():
     route = respx.post(JOBS).mock(return_value=httpx.Response(404))
     async with Fetcher(min_interval=0, jitter=0, backoff=[0, 0]) as fetcher:

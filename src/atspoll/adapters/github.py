@@ -84,7 +84,7 @@ class GitHubAdapter(BaseAdapter):
         log.info("fetched", extra={"source": self.source, "slug": slug,
                                    "postings": len(postings), "cached": from_cache})
         return FetchOutcome(source=self.source, slug=slug, postings=postings,
-                            from_cache=from_cache)
+                            from_cache=from_cache, raw_count=self.raw_count(payload))
 
     def _one(self, job: dict) -> Posting | None:
         if job.get("active") is False or job.get("is_visible") is False:

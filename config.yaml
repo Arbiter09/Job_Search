@@ -48,6 +48,7 @@ http:
 # Treat sponsorship language as unverified until a run classifies the req.
 companies:
   greenhouse:
+    - 2u   # 2U
     - 6sense
     - abnormalsecurity
     - adyen
@@ -68,6 +69,7 @@ companies:
     - apptronik
     - aquaticcapitalmanagement
     - asana
+    - asteralabs   # Astera Labs
     - attain
     - backblaze
     - bamboohr17
@@ -88,12 +90,12 @@ companies:
     - c3iot
     - calendly
     - canonical
-    - capellaspace
     - carta
     - celonis
     - chainguard
     - chicagotrading
     - chime
+    - clearwater   # Clearwater Analytics
     - clickhouse
     - cloudflare
     - cockroachlabs
@@ -104,12 +106,12 @@ companies:
     - complyadvantage
     - constantcontact
     - coreweave
+    - costar   # CoStar
     - couchbaseinc
     - coursera
     - cribl
     - customerio
     - cybereason
-    - dagsterlabs
     - dashlane
     - databricks
     - datadog
@@ -149,7 +151,6 @@ companies:
     - hightouch
     - honeycomb
     - housecall
-    - hubspot
     - huntress
     - imc
     - inflectionai
@@ -169,6 +170,7 @@ companies:
     - kodiak
     - labelbox
     - lastpass
+    - lattice   # Lattice Semiconductor
     - launchdarkly
     - lightmatter
     - lithic
@@ -192,16 +194,15 @@ companies:
     - netlify
     - netskope
     - newrelic
-    - nubank
     - nuro
     - obsidiansecurity
     - okta
     - oldmissioncapital
-    - optiver
     - orcasecurity
     - otter
     - pagerduty
     - pandadoc
+    - payoneer   # Payoneer
     - pdtpartners
     - pendo
     - pingidentity
@@ -227,30 +228,37 @@ companies:
     - samsara
     - samsungresearchamerica
     - scaleai
+    - schonfeld   # Schonfeld
+    - scopely   # Scopely
     - sezzle
     - singlestore
     - smartsheet
     - snorkelai
     - sofi
+    - solarwinds   # SolarWinds
     - sonyinteractiveentertainmentglobal
     - sourcegraph91
     - spacex
+    - spectrum   # Charter Communications
     - spire
+    - sproutsocial   # Sprout Social
+    - squarepointcapital   # Squarepoint
     - squarespace
     - stackblitz
     - starburst
     - stripe
     - sumologic
     - tailscale
+    - taketwo   # Take-Two
     - tanium
     - telnyx54
     - tenableinc
     - tenstorrent
+    - thoughtworks   # Thoughtworks
     - toast
     - togetherai
     - towerresearchcapital
     - transmarketgroup
-    - treasuryprime
     - tripadvisor
     - tudorgroup
     - twilio
@@ -265,6 +273,7 @@ companies:
     - wasabi
     - waymo
     - webflow
+    - wise   # Wise
     - workato
     - worldquant
     - wrike
@@ -281,29 +290,23 @@ companies:
     - ansatzcapital
     - anyscale
     - belvederetrading
-    - blueorigin
     - bumbleinc
     - cloudinary
     - coupa
-    - freshworks
-    - hap-capital
     - houzz
-    - jetbrains
-    - kraken
     - logrocket
-    - mistral
+    - metlife   # MetLife
     - outreach
     - palantir
     - pipedrive
-    - plaid
     - secureframe
     - shieldai
     - sonatype
     - spotify
-    - strongcompute
     - suger
     - sysdig
     - theathletic
+    - veeva   # Veeva
     - wealthfront
     - whereby
     - zoox
@@ -317,7 +320,6 @@ companies:
     - aiprise
     - airbyte
     - airgoods
-    - airtable
     - airwallex
     - alchemy
     - ambral
@@ -347,7 +349,6 @@ companies:
     - brettonai
     - broccoli
     - bubble
-    - bucket-robotics
     - cambio
     - campfire
     - capimoney
@@ -385,7 +386,6 @@ companies:
     - corgi
     - cosine
     - credal
-    - crunchbase
     - crusoe
     - ctgt
     - cursor
@@ -393,7 +393,6 @@ companies:
     - david-ai
     - decodahealth
     - dedalus-labs
-    - deel
     - demandbase
     - docker
     - domu
@@ -405,7 +404,6 @@ companies:
     - empirical
     - escape
     - eventual
-    - expensify
     - finny
     - finvest
     - fireworks
@@ -423,7 +421,6 @@ companies:
     - govdash
     - goveagle
     - greenboard
-    - hadrius
     - halluminate
     - happl
     - harperinsure
@@ -435,6 +432,8 @@ companies:
     - humanarchive
     - hyperbound
     - hyperspell
+    - ibotta   # Ibotta
+    - icon   # ICON plc
     - idler
     - illumio
     - incident
@@ -442,6 +441,7 @@ companies:
     - influxdata
     - inkeep
     - innate
+    - instructure   # Instructure
     - interfere
     - invert
     - invopop
@@ -458,21 +458,16 @@ companies:
     - langchain
     - latent
     - legora
-    - letterai
     - lightspeedhq
     - linear
     - litellm
     - llamaindex
-    - loom
     - lucis
     - magiceden
     - magicpatterns
     - mapbox
-    - marqeta
     - materialize
     - mem0
-    - mercury
-    - metal
     - metriport
     - minerva
     - mintlify
@@ -486,7 +481,6 @@ companies:
     - nango
     - neon
     - netboxlabs
-    - niantic
     - notion
     - novig
     - nubank
@@ -518,15 +512,12 @@ companies:
     - prefect
     - pulse
     - pylon
-    - quicknode
     - quindar
     - railway
     - raindrop
-    - rallyuxr
     - ramp
     - reacher
     - realitydefender
-    - reddit
     - redis
     - reducto
     - relace
@@ -551,7 +542,6 @@ companies:
     - simple-ai
     - skydio
     - snowflake
-    - snyk
     - socure
     - sola
     - solidroad
@@ -571,7 +561,6 @@ companies:
     - temporal
     - tennr
     - terminal
-    - theorem
     - thera
     - thundercompute
     - trm-labs
@@ -586,38 +575,64 @@ companies:
     - usul
     - vanta
     - vector
-    - vercel
     - veritus
     - vitalize
     - vooma
     - vultr
     - weaviate
     - whoop
-    - windmill
     - withpulley
-    - wiz
     - xero
     - zapier
     - zeit-ai
     - zip
   workday:
+    - 3m.wd1.myworkdayjobs.com/Search   # 3M
+    - aig.wd1.myworkdayjobs.com/aig   # AIG
+    - allstate.wd5.myworkdayjobs.com/allstate_Careers   # Allstate
+    - alteryx.wd108.myworkdayjobs.com/alteryxCareers   # Alteryx
+    - amgen.wd1.myworkdayjobs.com/Careers   # Amgen
+    - analogdevices.wd1.myworkdayjobs.com/External   # Analog Devices
+    - athenahealth.wd1.myworkdayjobs.com/External   # athenahealth
     - autodesk.wd1.myworkdayjobs.com/Ext
+    - bakerhughes.wd5.myworkdayjobs.com/bakerhughes   # Baker Hughes
     - broadridge.wd5.myworkdayjobs.com/Careers
     - cadence.wd1.myworkdayjobs.com/External_Careers
+    - carrier.wd5.myworkdayjobs.com/jobs   # Carrier
+    - cdw.wd5.myworkdayjobs.com/Careers   # CDW
+    - chevron.wd5.myworkdayjobs.com/jobs   # Chevron
     - clearwateranalytics.wd1.myworkdayjobs.com/Clearwater_Analytics_Careers
     - creditacceptance.wd5.myworkdayjobs.com/Credit_Acceptance
     - crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers
+    - dukeenergy.wd1.myworkdayjobs.com/Search   # Duke Energy
     - factset.wd108.myworkdayjobs.com/FactSetCareers
     - ffive.wd5.myworkdayjobs.com/f5jobs
     - gevernova.wd5.myworkdayjobs.com/Vernova_ExternalSite
+    - gilead.wd1.myworkdayjobs.com/gileadCareers   # Gilead
+    - guidehouse.wd1.myworkdayjobs.com/External   # Guidehouse
     - guidewire.wd5.myworkdayjobs.com/External
+    - marvell.wd1.myworkdayjobs.com/marvellCareers   # Marvell
+    - mckesson.wd3.myworkdayjobs.com/External_Careers   # McKesson
+    - micron.wd1.myworkdayjobs.com/External   # Micron
+    - morningstar.wd5.myworkdayjobs.com/morningstar   # Morningstar
     - ncino.wd5.myworkdayjobs.com/nCinoCareers
     - nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite
     - paloaltonetworks.wd5.myworkdayjobs.com/panwexternalcareers
+    - pfizer.wd1.myworkdayjobs.com/pfizerCareers   # Pfizer
+    - pnc.wd5.myworkdayjobs.com/External   # PNC
+    - prudential.wd3.myworkdayjobs.com/prudential   # Prudential
     - ptc.wd1.myworkdayjobs.com/PTC
+    - regeneron.wd1.myworkdayjobs.com/Careers   # Regeneron
+    - remitly.wd5.myworkdayjobs.com/remitly_Careers   # Remitly
+    - statestreet.wd1.myworkdayjobs.com/Global   # State Street
+    - travelers.wd5.myworkdayjobs.com/External   # Travelers
     - trimble.wd1.myworkdayjobs.com/TrimbleCareers
+    - troweprice.wd5.myworkdayjobs.com/troweprice   # T. Rowe Price
+    - truist.wd1.myworkdayjobs.com/Careers   # Truist
+    - unisys.wd5.myworkdayjobs.com/External   # Unisys
     - workday.wd5.myworkdayjobs.com/Workday
     - workiva.wd503.myworkdayjobs.com/careers
+    - xcelenergy.wd1.myworkdayjobs.com/External   # Xcel Energy
     - zoom.wd5.myworkdayjobs.com/Zoom
   amazon:
     - amazon

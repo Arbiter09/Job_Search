@@ -93,6 +93,26 @@ instead of vanishing. The UI default (YES+SILENT, T1–T3, last 7 days) is **39
 rows** — a morning pile, not a firehose. Title/region/YOE are aggressive on the
 way in; what you actually triage is small.
 
+Poll of 586 boards, 24 Aug 2026: **42,753** fetched, **2,159** kept. The UI
+default is **94 rows** over 7 days and **213** over 14. The jump over the
+15 Aug run came from three changes rather than from adding boards alone:
+
+- Workday pagination stopped truncating. Tenants like Morningstar report the
+  real total on the first page and `0` on every page after, and the list loop
+  believed the later value, so every large Workday board stopped at one page.
+  NVIDIA went from a partial page to 2,000 listed / 709 software postings.
+- `tier_3_untitled` learned the titles it was missing: `software development
+  engineer` (the standard SDE title), the AI-native roles (`ai engineer`,
+  `applied ai engineer`, `applied scientist`, `research scientist`), quant
+  (`quantitative developer`), and specialisms like `firmware engineer` and
+  `performance engineer`. Worth ~12% more kept postings on the same fetch.
+- Boards that answer `200` with an empty list are now reported (see below).
+
+Sources are lopsided by design: SpaceX, Anduril, Palantir, and RocketLab are a
+fifth of the database and almost entirely `NO`/`clearance_gated`. They cost
+nothing to keep — the default view hides them — but they are why `kept` is much
+larger than what you actually triage.
+
 ### CLI filters
 
 `poll` and `show` take the same filters. Repeatable flags can be passed more than
@@ -319,6 +339,20 @@ Add the slug under the matching source in `config.yaml`, then run `atspoll poll`
 A slug that 404s is reported at the end of the run under **Unresolved slugs** and
 never crashes the run. Fix it and re-run. Workday boards that return 401 are
 blocked the same way Shopify is — the feed exists but is not public.
+
+A slug whose company has moved to a different ATS usually does not 404. The old
+board keeps answering `200` with an empty list, which is indistinguishable from a
+healthy board with no openings, so it drops out of the run without saying
+anything. Those are reported separately under **Empty boards**. Unlike a 404 they
+do not fail the run, because a board can legitimately be empty for a day. If one
+persists, look the company up again: it has usually moved. Reddit, Vercel,
+Mercury, Airtable, Marqeta, and JetBrains had all moved to Greenhouse.
+
+To find a Workday board without guessing, note that the CXS endpoint answers
+`422` for an unknown tenant/cluster but `404` for a known tenant with an unknown
+site. Probing `https://{tenant}.{cluster}.myworkdayjobs.com/wday/cxs/{tenant}/
+ZZBOGUSZZ/jobs` across clusters therefore locates the tenant first, and only then
+do you have to guess the site path.
 
 The value of the tool scales with company count and costs nothing per company, so
 harvest slugs in bulk: search `site:job-boards.greenhouse.io` and

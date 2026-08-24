@@ -118,7 +118,8 @@ class NetflixAdapter(BaseAdapter):
                                    "listed": len(listings), "postings": len(postings),
                                    "cached": from_cache and detail_cached})
         return FetchOutcome(source=self.source, slug=slug, postings=postings,
-                            from_cache=from_cache and detail_cached)
+                            from_cache=from_cache and detail_cached,
+                            raw_count=len(listings))
 
     def _one(self, job: dict, detail: dict | None) -> Posting | None:
         info = detail if isinstance(detail, dict) else {}

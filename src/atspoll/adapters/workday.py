@@ -172,7 +172,8 @@ class WorkdayAdapter(BaseAdapter):
                                    "listed": len(listings), "postings": len(postings),
                                    "cached": from_cache and detail_cached})
         return FetchOutcome(source=self.source, slug=slug, postings=postings,
-                            from_cache=from_cache and detail_cached)
+                            from_cache=from_cache and detail_cached,
+                            raw_count=len(listings))
 
     async def _list(self, board: WorkdayBoard, fetcher: Fetcher,
                     headers: dict[str, str]) -> tuple[list[dict], bool]:
@@ -190,11 +191,16 @@ class WorkdayAdapter(BaseAdapter):
                 break
             batch = [j for j in (payload.get("jobPostings") or []) if isinstance(j, dict)]
             listings.extend(batch)
-            total = payload.get("total")
+            # Some tenants report the real total only on the first page and send
+            # 0 afterwards. Trusting the later value truncates the board at one
+            # page, so keep the first positive total we are given.
+            page_total = payload.get("total")
+            if total is None and isinstance(page_total, int) and page_total > 0:
+                total = page_total
             offset += PAGE_SIZE
             if not batch:
                 break
-            if isinstance(total, int) and offset >= total:
+            if total is not None and offset >= total:
                 break
             if len(batch) < PAGE_SIZE:
                 break
